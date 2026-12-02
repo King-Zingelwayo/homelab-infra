@@ -66,29 +66,3 @@
     KUBECONFIG: /etc/kubernetes/admin.conf
   changed_when: false
 
-- name: Install Argo CD
-  ansible.builtin.command: >-
-    kubectl apply -n argocd --create-namespace
-    -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.3.3/manifests/install.yaml
-  environment:
-    KUBECONFIG: /etc/kubernetes/admin.conf
-  register: argocd_install
-  changed_when: "'created' in argocd_install.stdout or 'configured' in argocd_install.stdout"
-
-- name: Wait for Argo CD server
-  ansible.builtin.command: kubectl -n argocd rollout status deployment/argocd-server --timeout=5m
-  environment:
-    KUBECONFIG: /etc/kubernetes/admin.conf
-  changed_when: false
-
-- name: Copy the GitOps root application manifest to the control plane
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../../homelab-gitops/bootstrap/root-app.yaml"
-    dest: /tmp/homelab-root-app.yaml
-    mode: "0644"
-
-- name: Apply the GitOps root application
-  ansible.builtin.command: kubectl apply -f /tmp/homelab-root-app.yaml
-  environment:
-    KUBECONFIG: /etc/kubernetes/admin.conf
-  changed_when: true

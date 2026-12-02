@@ -22,3 +22,9 @@
       ansible.builtin.meta: flush_handlers
   roles:
     - kubeadm_worker
+
+- name: Install Argo CD after worker nodes are available
+  hosts: control_plane
+  become: true
+  roles:
+    - argocd_bootstrap
