@@ -35,6 +35,16 @@
 - Added `make verify-homelab-vms`; it reports the runtime state of the three homelab VMs, and runs automatically after a successful `make apply`.
 - No host configuration, Terraform apply, VM creation, cluster bootstrap, or credential operation has been performed.
 
+## Phase 4 — Kubernetes cluster and workstation access (2026-12-02)
+
+- Completed Kubernetes cluster bootstrap with `make cluster`.
+- All nodes report `Ready`: `cp-1`, `worker-1`, and `worker-2`.
+- Argo CD v3.3.3 is installed in the `argocd` namespace and the root application has been applied.
+- Increased the `argocd-server` rollout timeout from 5 to 10 minutes because cold image pulls took several minutes on the homelab nodes.
+- Added `make retrieve-kubeconfig`, which fetches `/home/ubuntu/.kube/config` from `cp-1` to `~/.kube/homelab.conf` and enforces mode `0600`.
+- `make cluster` now retrieves the kubeconfig automatically after successful bootstrap.
+- Verified the workstation kubeconfig with `kubectl get nodes`; the API endpoint is `https://192.168.100.10:6443`.
+
 ## Reproduction
 
 ```bash

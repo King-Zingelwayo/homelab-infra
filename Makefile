@@ -8,7 +8,7 @@ LIBVIRT_POOL_PATH ?= /var/lib/libvirt/images/homelab
 # Ansible launched from the repository root silently uses global defaults.
 export ANSIBLE_CONFIG := $(CURDIR)/$(ANSIBLE_DIR)/ansible.cfg
 
-.PHONY: init plan apply ping cluster prepare-kubernetes-nodes verify-kubernetes-nodes validate configure-libvirt-host configure-libvirt-storage verify-libvirt-host verify-homelab-vms bootstrap-libvirt-host
+.PHONY: init plan apply ping cluster prepare-kubernetes-nodes verify-kubernetes-nodes validate configure-libvirt-host configure-libvirt-storage verify-libvirt-host verify-homelab-vms bootstrap-libvirt-host retrieve-kubeconfig
 
 # Configures the local KVM/libvirt workstation, verifies it, then runs the
 # configuration a second time. The second execution must report changed=0.
@@ -88,6 +88,7 @@ ping:
 
 cluster:
 	ansible-playbook -i $(ANSIBLE_DIR)/inventory/hosts.yml $(ANSIBLE_DIR)/cluster-bootstrap.yml
+	@$(MAKE) --no-print-directory retrieve-kubeconfig
 
 # Reconciles containerd, kernel networking, swap, and kubeadm tools on VMs.
 prepare-kubernetes-nodes:
@@ -104,3 +105,11 @@ validate:
 	ansible-playbook -i $(ANSIBLE_DIR)/inventory/hosts.yml --syntax-check $(ANSIBLE_DIR)/verify-kubernetes-nodes.yml
 	ansible-playbook -i $(ANSIBLE_DIR)/inventory/hosts.yml --syntax-check $(ANSIBLE_DIR)/cluster-bootstrap.yml
 	ansible-playbook -i $(ANSIBLE_DIR)/inventory/hosts.yml --syntax-check $(ANSIBLE_DIR)/cluster-reset.yml
+
+retrieve-kubeconfig:
+	@mkdir -p $(HOME)/.kube
+	ansible -i $(ANSIBLE_DIR)/inventory/hosts.yml cp-1 -m ansible.builtin.fetch \
+		-a 'src=/home/ubuntu/.kube/config dest=$(KUBECONFIG) flat=true'
+	@chmod 600 $(KUBECONFIG)
+	@printf 'Kubeconfig: %s\n' $(KUBECONFIG)
+	@printf 'Activate it for this shell:\n  export KUBECONFIG=%s\n' $(KUBECONFIG)

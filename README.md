@@ -180,7 +180,24 @@ At this point the whole compute infrastructure is ready. The next phase creates 
 make cluster
 ```
 
-Run that only when you are ready to create the cluster; it is intentionally outside the compute-only workflow documented here.
+A successful `make cluster` also retrieves `/home/ubuntu/.kube/config` from `cp-1` to `~/.kube/homelab.conf` and sets its permissions to `0600`. To use the cluster in the current shell:
+
+```bash
+export KUBECONFIG=$HOME/.kube/homelab.conf
+kubectl get nodes
+kubectl -n argocd get pods
+```
+
+Persist the kubeconfig setting for future shells:
+
+```bash
+echo 'export KUBECONFIG=$HOME/.kube/homelab.conf' >> ~/.bashrc
+source ~/.bashrc
+```
+
+The standalone `make retrieve-kubeconfig` target refreshes the workstation kubeconfig when needed.
+
+Run `make cluster` only when you are ready to create the cluster; it is intentionally outside the compute-only workflow documented here.
 
 ## Day-two operations
 
@@ -191,6 +208,7 @@ Run that only when you are ready to create the cluster; it is intentionally outs
 | Check SSH/Ansible reachability | `make ping` | Pings the Kubernetes inventory group. |
 | Repair/reconcile VM prerequisites | `make prepare-kubernetes-nodes` | Reapplies containerd, networking, swap, and kubeadm prerequisites. |
 | Check node prerequisites | `make verify-kubernetes-nodes` | Prints the readiness evidence without changing nodes. |
+| Refresh workstation kubeconfig | `make retrieve-kubeconfig` | Copies `cp-1`'s admin kubeconfig to `~/.kube/homelab.conf`. |
 | Review an infrastructure change | `make plan` | Shows Terraform's proposed changes. |
 
 For a change such as disk size, CPU, RAM, image, or networking, edit the Terraform input or code, run `make plan`, understand whether Terraform will replace a resource, and only then run `make apply`. VM storage volumes cannot be updated in place by libvirt; changes that require replacement must be treated as data-affecting operations.
