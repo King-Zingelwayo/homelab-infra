@@ -29,7 +29,7 @@
 
 ## Phase 3 — GitOps repository preparation (2026-12-02)
 
-- Public repository configured for GitHub user `Zingelwayo`: `https://github.com/Zingelwayo/homelab-gitops.git`.
+- Public repository configured for GitHub user `King-Zingelwayo`: `https://github.com/King-Zingelwayo/homelab-gitopts.git`.
 - Replaced all Argo CD repository URL placeholders, initialized the local `main` branch, and committed `ec81ec3` (`Initial homelab GitOps configuration`). No push or credentials were used.
 - Created `~/homelab-gitops` as a symlink to the workspace repository at `/home/thedevstudiosa/code/k8s-homelab/homelab-gitops`.
 - Added `make verify-homelab-vms`; it reports the runtime state of the three homelab VMs, and runs automatically after a successful `make apply`.
@@ -46,6 +46,9 @@
 - Verified the workstation kubeconfig with `kubectl get nodes`; the API endpoint is `https://192.168.100.10:6443`.
 - Verified live cluster state: `cp-1`, `worker-1`, and `worker-2` are all `Ready` with Kubernetes `v1.37.3`.
 - Verified the Argo CD `homelab-root` application: health is `Healthy` and sync status is `Unknown` until reconciliation reports repository sync state.
+- Argo CD's default login username is `admin`; its installation generates a random password stored in `argocd-initial-admin-secret` rather than a fixed shared password.
+- Resolved `namespaces "argocd" not found`: the Argo CD namespace was present and healthy, but the workstation command was not using `~/.kube/homelab.conf`.
+- Verified directly on `cp-1` with `/etc/kubernetes/admin.conf` that `argocd` is active and `argocd-initial-admin-secret` exists.
 
 ## Reproduction
 

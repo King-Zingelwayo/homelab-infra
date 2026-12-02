@@ -231,7 +231,9 @@ kubectl -n argocd get secret argocd-initial-admin-secret \
   -o jsonpath='{.data.password}' | base64 --decode && echo
 ```
 
-The username is `admin`. For a persistent homelab installation, replace or remove the initial generated password and configure a supported authentication method before exposing Argo CD beyond localhost.
+The default login username is `admin`. Argo CD does not use one fixed password across installations: the installation manifest creates a random initial password stored in `argocd-initial-admin-secret`.
+
+For a persistent homelab installation, change the initial password or configure another supported authentication method before exposing Argo CD beyond localhost. Keep the password in a secret manager and do not commit it to Git.
 
 ## Day-two operations
 
@@ -285,6 +287,40 @@ make verify-kubernetes-nodes
 ```
 
 This handles the expected prerequisites, including a generated containerd configuration with `SystemdCgroup = true`, required kernel modules and sysctls, disabled swap, and held Kubernetes packages.
+
+### Argo CD namespace is reported as missing
+
+If `kubectl -n argocd get secret argocd-initial-admin-secret` returns `namespaces "argocd" not found`, the command is probably using no kubeconfig or pointing at a different cluster.
+
+Activate the homelab kubeconfig:
+
+```bash
+export KUBECONFIG=$HOME/.kube/homelab.conf
+kubectl config current-context
+kubectl get namespace argocd
+kubectl -n argocd get secret argocd-initial-admin-secret
+```
+
+The homelab context is `kubernetes-admin@kubernetes` and the API server is `https://192.168.100.10:6443`. If `~/.kube/homelab.conf` is missing, refresh it:
+
+```bash
+make retrieve-kubeconfig
+```
+
+As a direct control-plane check, the secret can also be read through the control plane's administrative kubeconfig:
+
+```bash
+cd homelab-infra/ansible
+ansible -i inventory/hosts.yml cp-1 -m shell \
+  -a 'kubectl --kubeconfig=/etc/kubernetes/admin.conf -n argocd get secret argocd-initial-admin-secret'
+```
+
+Persist the workstation kubeconfig setting for future shells:
+
+```bash
+echo 'export KUBECONFIG=$HOME/.kube/homelab.conf' >> ~/.bashrc
+source ~/.bashrc
+```
 
 ## Safety and repository hygiene
 
