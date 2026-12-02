@@ -10,8 +10,8 @@ It intentionally stops before Kubernetes cluster bootstrap. Once this runbook is
 | --- | --- | --- |
 | Libvirt network | NAT network `192.168.100.0/24`, gateway `192.168.100.1` | Terraform |
 | Control plane | `cp-1`, 2 vCPU, 4 GiB RAM, `192.168.100.10` | Terraform |
-| Worker 1 | `worker-1`, 3 vCPU, 6 GiB RAM, `192.168.100.11` | Terraform |
-| Worker 2 | `worker-2`, 3 vCPU, 6 GiB RAM, `192.168.100.12` | Terraform |
+| Worker 1 | `worker-1`, 2 vCPU, 6 GiB RAM, `192.168.100.11` | Terraform |
+| Worker 2 | `worker-2`, 2 vCPU, 6 GiB RAM, `192.168.100.12` | Terraform |
 | Guest disk | 50 GiB qcow2 per node by default | Terraform/libvirt |
 | VM operating system | Ubuntu 24.04 LTS | cloud-init |
 | Node prerequisites | containerd, kernel networking, swap disabled, kubeadm tools | cloud-init and Ansible |
