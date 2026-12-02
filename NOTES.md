@@ -50,6 +50,28 @@
 - Resolved `namespaces "argocd" not found`: the Argo CD namespace was present and healthy, but the workstation command was not using `~/.kube/homelab.conf`.
 - Verified directly on `cp-1` with `/etc/kubernetes/admin.conf` that `argocd` is active and `argocd-initial-admin-secret` exists.
 
+## Phase 5 — hardening and pinning (2026-12-02)
+
+- Replaced wildcard Helm `targetRevision: "*"` values in the GitOps applications with exact chart versions.
+- Pinned chart versions:
+
+| Application | Chart | Pinned version | Live check |
+|---|---|---|---|
+| cert-manager | `cert-manager` | `v1.21.3` | Live chart label `cert-manager-v1.21.3`; app v1.21.3 |
+| MetalLB | `metallb` | `0.16.2` | Live Helm chart label `metallb-0.16.2`; controller/speaker v0.16.2 |
+| metrics-server | `metrics-server` | `3.14.0` | Live Helm chart label `metrics-server-3.14.0`; app v0.9.0 |
+| kube-prometheus-stack | `kube-prometheus-stack` | `94.4.0` | Latest chart metadata with live operator v0.95.2 components |
+| Traefik | `traefik` | `43.0.0` | Exact latest chart version from the chart index; application status remains to be reconciled |
+| local-path-provisioner | `local-path-provisioner` | `0.0.38` | Corrected repository to `https://charts.containeroo.ch`; chart appVersion v0.0.36 |
+
+- Cilium is installed outside Argo CD and remains healthy: Helm chart/image `1.20.5` at `quay.io/cilium/cilium:v1.20.5`.
+- Grafana credentials are still not production-hardened: the manifest contains the temporary password `CHANGE_ME_BEFORE_PRODUCTION` and the secret is not managed safely by GitOps.
+- Current remaining TODOs:
+  - Move Cilium under Argo CD management.
+  - Implement and test etcd backup/restore.
+  - Replace the Grafana placeholder password and manage it as a secret outside Git.
+- Current application caveats: `metrics-server` is Degraded and `podinfo` is Progressing; `local-path-provisioner` and `traefik` currently report Unknown sync status. These require reconciliation and end-to-end verification before Phase 5 can close.
+
 ## Reproduction
 
 ```bash
