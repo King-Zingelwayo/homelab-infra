@@ -108,3 +108,19 @@
     name: "{{ item }}"
     selection: hold
   loop: [kubelet, kubeadm, kubectl]
+
+- name: Enable kubelet serving certificate bootstrap
+  ansible.builtin.lineinfile:
+    path: /var/lib/kubelet/config.yaml
+    regexp: '^serverTLSBootstrap:'
+    line: 'serverTLSBootstrap: true'
+    insertafter: '^rotateCertificates:'
+  notify: Restart kubelet
+
+- name: Preserve node IP and hostname in kubelet extra arguments
+  ansible.builtin.copy:
+    dest: /etc/default/kubelet
+    mode: "0644"
+    content: |
+      KUBELET_EXTRA_ARGS=--node-ip={{ ansible_host }}
+  notify: Restart kubelet

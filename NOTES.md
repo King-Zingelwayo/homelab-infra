@@ -70,7 +70,8 @@
   - Move Cilium under Argo CD management.
   - Implement and test etcd backup/restore.
   - Replace the Grafana placeholder password and manage it as a secret outside Git.
-- Current application caveats: `metrics-server` is Degraded and `podinfo` is Progressing; `local-path-provisioner` and `traefik` currently report Unknown sync status. These require reconciliation and end-to-end verification before Phase 5 can close.
+- Fixed metrics-server TLS certificate validation by enabling `serverTLSBootstrap: true` and setting `--node-ip` for every kubelet. Approved the kubelet-serving CSRs for cp-1, worker-1, and worker-2; all serving certificates now include both hostname DNS SAN and node IP SAN. metrics-server restarted successfully, reports Synced/Healthy, and `kubectl top nodes` now works.
+- Remaining application caveats: podinfo deployment is 2/2 ready but Argo CD may display Progressing, while `local-path-provisioner` and `traefik` currently report Unknown sync status. They require reconciliation and end-to-end ingress verification before Phase 5 can close.
 
 ## Reproduction
 
