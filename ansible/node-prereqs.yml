@@ -1,0 +1,6 @@
+---
+- name: Ensure Kubernetes node prerequisites
+  hosts: k8s
+  become: true
+  roles:
+    - kubernetes_prereqs

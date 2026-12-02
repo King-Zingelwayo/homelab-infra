@@ -1,0 +1,88 @@
+---
+- name: Prepare the Ubuntu workstation for libvirt and Terraform
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    host_packages:
+      # Ubuntu 26.04 exposes qemu-kvm only as an unselectable virtual package.
+      # qemu-system-x86 is the concrete KVM-capable package on 24.04 and 26.04.
+      - qemu-system-x86
+      - libvirt-daemon-system
+      - libvirt-clients
+      - virtinst
+      - bridge-utils
+      - cloud-image-utils
+      - cpu-checker
+      - make
+      - curl
+  tasks:
+    - name: Install virtualization and helper packages
+      ansible.builtin.apt:
+        name: "{{ host_packages }}"
+        state: present
+        update_cache: true
+
+    - name: Enable libvirtd
+      ansible.builtin.systemd_service:
+        name: libvirtd
+        enabled: true
+        state: started
+
+    - name: Add the invoking user to libvirt
+      ansible.builtin.user:
+        name: "{{ lookup('env', 'SUDO_USER') | default(lookup('env', 'USER'), true) }}"
+        groups: libvirt
+        append: true
+
+    - name: Persist Kernel Samepage Merging at boot
+      ansible.builtin.copy:
+        # KSM is a sysfs control, not a sysctl key. tmpfiles writes it during boot.
+        dest: /etc/tmpfiles.d/99-homelab-ksm.conf
+        mode: "0644"
+        content: "w /sys/kernel/mm/ksm/run - - - - 1\n"
+
+    - name: Apply the KSM tmpfiles rule now
+      ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/99-homelab-ksm.conf
+      changed_when: false
+
+    - name: Create the local AppArmor abstraction directory
+      ansible.builtin.file:
+        path: /etc/apparmor.d/local/abstractions
+        state: directory
+        mode: "0755"
+
+    - name: Allow QEMU access to the dedicated homelab libvirt pool
+      ansible.builtin.copy:
+        # Ubuntu's libvirt QEMU abstraction includes this local override.
+        # Scope access to the one pool; do not weaken AppArmor globally.
+        dest: /etc/apparmor.d/local/abstractions/libvirt-qemu
+        mode: "0644"
+        content: |
+          /var/lib/libvirt/images/homelab/ r,
+          /var/lib/libvirt/images/homelab/** rwk,
+      notify: Reload AppArmor profiles
+
+    - name: Install Terraform HashiCorp repository key
+      ansible.builtin.get_url:
+        url: https://apt.releases.hashicorp.com/gpg
+        dest: /usr/share/keyrings/hashicorp-archive-keyring.asc
+        mode: "0644"
+
+    - name: Configure HashiCorp apt repository
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.asc] https://apt.releases.hashicorp.com {{ ansible_facts['distribution_release'] }} main"
+        filename: hashicorp
+        state: present
+
+    - name: Install Terraform
+      ansible.builtin.apt:
+        name: terraform
+        state: present
+        update_cache: true
+
+  handlers:
+    - name: Reload AppArmor profiles
+      ansible.builtin.systemd_service:
+        name: apparmor
+        state: reloaded

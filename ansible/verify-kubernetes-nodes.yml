@@ -1,0 +1,22 @@
+---
+- name: Verify Kubernetes node prerequisites
+  hosts: k8s
+  become: true
+  tasks:
+    - name: Collect Kubernetes node readiness details
+      ansible.builtin.shell: |
+        set -eu
+        printf 'cloud-init='; test -f /var/lib/cloud/k8s-prereqs-done && echo ready || echo missing
+        printf 'containerd='; systemctl is-active containerd
+        printf 'systemd_cgroup='; grep -q 'SystemdCgroup = true' /etc/containerd/config.toml && echo true || echo false
+        printf 'swap_devices='; swapon --noheadings | wc -l
+        printf 'kubeadm='; kubeadm version -o short
+        printf 'ipv4='; ip -o -4 addr show scope global | awk '{print $2 "=" $4}'
+        printf 'default_route='; ip route show default | sed -n '1p'
+        printf 'internet='; curl -fsS --connect-timeout 5 https://pkgs.k8s.io >/dev/null && echo reachable || echo unavailable
+      register: readiness
+      changed_when: false
+
+    - name: Report Kubernetes node readiness
+      ansible.builtin.debug:
+        msg: "{{ readiness.stdout_lines }}"

@@ -1,0 +1,13 @@
+version: 2
+ethernets:
+  static-nic:
+    match:
+      name: "en*"
+    dhcp4: false
+    addresses:
+      - ${ip}/24
+    routes:
+      - to: default
+        via: 192.168.100.1
+    nameservers:
+      addresses: ["1.1.1.1", "8.8.8.8"]

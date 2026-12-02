@@ -1,0 +1,6 @@
+# Prefer a path below /var/lib/libvirt, or bind-mount your SSD there to avoid AppArmor denials.
+pool_path       = "/var/lib/libvirt/images/homelab"
+ssh_public_key  = "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY"
+# Set in Phase 2 after checking the current CKA exam version.
+k8s_minor       = "REPLACE_AFTER_CKA_VERSION_CHECK"
+node_disk_size_gib = 50

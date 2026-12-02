@@ -1,0 +1,24 @@
+---
+- name: Initialize the Kubernetes control plane and install Cilium
+  hosts: control_plane
+  become: true
+  pre_tasks:
+    - name: Ensure control-plane prerequisites
+      ansible.builtin.include_role:
+        name: kubernetes_prereqs
+    - name: Apply prerequisite service handlers before kubeadm
+      ansible.builtin.meta: flush_handlers
+  roles:
+    - kubeadm_control_plane
+
+- name: Join worker nodes
+  hosts: workers
+  become: true
+  pre_tasks:
+    - name: Ensure worker prerequisites
+      ansible.builtin.include_role:
+        name: kubernetes_prereqs
+    - name: Apply prerequisite service handlers before kubeadm
+      ansible.builtin.meta: flush_handlers
+  roles:
+    - kubeadm_worker
