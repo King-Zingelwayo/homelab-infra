@@ -44,6 +44,8 @@
 - Added `make retrieve-kubeconfig`, which fetches `/home/ubuntu/.kube/config` from `cp-1` to `~/.kube/homelab.conf` and enforces mode `0600`.
 - `make cluster` now retrieves the kubeconfig automatically after successful bootstrap.
 - Verified the workstation kubeconfig with `kubectl get nodes`; the API endpoint is `https://192.168.100.10:6443`.
+- Verified live cluster state: `cp-1`, `worker-1`, and `worker-2` are all `Ready` with Kubernetes `v1.37.3`.
+- Verified the Argo CD `homelab-root` application: health is `Healthy` and sync status is `Unknown` until reconciliation reports repository sync state.
 
 ## Reproduction
 

@@ -199,6 +199,40 @@ The standalone `make retrieve-kubeconfig` target refreshes the workstation kubec
 
 Run `make cluster` only when you are ready to create the cluster; it is intentionally outside the compute-only workflow documented here.
 
+## Phase D: verify the cluster and Argo CD
+
+The cluster should contain three ready nodes:
+
+```bash
+kubectl get nodes
+kubectl -n argocd get pods
+kubectl -n argocd get applications
+```
+
+The GitOps root application is named `homelab-root`. It points to `apps/` in the `main` branch of the homelab GitOps repository and uses automated prune and self-heal:
+
+```bash
+kubectl -n argocd get application homelab-root -o wide
+kubectl -n argocd wait --for=jsonpath='{.status.health.status}'=Healthy application/homelab-root --timeout=5m
+```
+
+To access the Argo CD UI locally:
+
+```bash
+kubectl -n argocd port-forward svc/argocd-server 8080:443
+```
+
+Open `https://localhost:8080` and accept the local certificate warning if prompted.
+
+Argo CD's initial administrator password can be retrieved from the cluster when needed:
+
+```bash
+kubectl -n argocd get secret argocd-initial-admin-secret \
+  -o jsonpath='{.data.password}' | base64 --decode && echo
+```
+
+The username is `admin`. For a persistent homelab installation, replace or remove the initial generated password and configure a supported authentication method before exposing Argo CD beyond localhost.
+
 ## Day-two operations
 
 | Need | Command | Result |
