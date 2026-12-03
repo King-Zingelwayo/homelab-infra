@@ -7,3 +7,4 @@ terraform.tfvars
 *.retry
 ansible/*.retry
 .kube/
+.terraform.lock.hcl

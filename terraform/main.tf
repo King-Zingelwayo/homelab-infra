@@ -1,5 +1,3 @@
-
-
 resource "libvirt_pool" "homelab" {
   name = "homelab"
   type = "dir"
@@ -9,7 +7,8 @@ resource "libvirt_pool" "homelab" {
 }
 
 resource "libvirt_network" "homelab" {
-  name = "homelab"
+  name      = "homelab"
+  autostart = true
   forward = {
     mode = "nat"
   }
