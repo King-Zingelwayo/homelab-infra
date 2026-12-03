@@ -6,7 +6,7 @@ locals {
   grafana_hostname = var.cloudflare_enabled ? "grafana.${var.cloudflare_domain}" : ""
   argocd_hostname  = var.cloudflare_enabled ? "argocd.${var.cloudflare_domain}" : ""
   reclaim_hostname = var.cloudflare_enabled ? "reclaim.${var.cloudflare_domain}" : ""
-  games_hostname   = var.cloudflare_enabled ? "arcade.${var.cloudflare_domain}" : ""
+  games_hostname   = var.cloudflare_enabled ? "games.${var.cloudflare_domain}" : ""
 
   web_hostnames = var.cloudflare_enabled ? [
     local.grafana_hostname,
@@ -134,7 +134,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
       },
       {
         hostname = local.games_hostname
-        service  = "http://arcade.demo.svc.cluster.local:8080"
+        service  = "http://arcade.games.svc.cluster.local:8080"
       },
     ], [{ service = "http_status:404" }])
   }
