@@ -134,7 +134,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
       },
       {
         hostname = local.games_hostname
-        service  = "http://arcade.games.svc.cluster.local:8080"
+        service  = "http://traefik.traefik.svc.cluster.local:80"
       },
     ], [{ service = "http_status:404" }])
   }
