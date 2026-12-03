@@ -7,7 +7,6 @@ locals {
   argocd_hostname  = var.cloudflare_enabled ? "argocd.${var.cloudflare_domain}" : ""
   reclaim_hostname = var.cloudflare_enabled ? "reclaim.${var.cloudflare_domain}" : ""
   apps_hostname    = var.cloudflare_enabled ? "apps.${var.cloudflare_domain}" : ""
-  snake_hostname   = var.cloudflare_enabled ? "snake.${var.cloudflare_domain}" : ""
 
   web_hostnames = var.cloudflare_enabled ? [
     local.grafana_hostname,
@@ -16,7 +15,7 @@ locals {
     local.apps_hostname,
   ] : []
 
-  public_hostnames = var.cloudflare_enabled ? concat([local.k8s_hostname], local.web_hostnames, [local.snake_hostname]) : []
+  public_hostnames = var.cloudflare_enabled ? concat([local.k8s_hostname], local.web_hostnames) : []
 }
 
 resource "random_id" "tunnel_secret" {
@@ -135,12 +134,8 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
       },
       {
         hostname = local.apps_hostname
-        service  = "http://podinfo.demo.svc.cluster.local:9898"
+        service  = "http://arcade.demo.svc.cluster.local:8080"
       },
-      {
-        hostname = local.snake_hostname
-        service  = "http://snake.demo.svc.cluster.local:8080"
-      }
     ], [{ service = "http_status:404" }])
   }
 }
