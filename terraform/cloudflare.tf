@@ -6,13 +6,13 @@ locals {
   grafana_hostname = var.cloudflare_enabled ? "grafana.${var.cloudflare_domain}" : ""
   argocd_hostname  = var.cloudflare_enabled ? "argocd.${var.cloudflare_domain}" : ""
   reclaim_hostname = var.cloudflare_enabled ? "reclaim.${var.cloudflare_domain}" : ""
-  apps_hostname    = var.cloudflare_enabled ? "apps.${var.cloudflare_domain}" : ""
+  games_hostname   = var.cloudflare_enabled ? "arcade.${var.cloudflare_domain}" : ""
 
   web_hostnames = var.cloudflare_enabled ? [
     local.grafana_hostname,
     local.argocd_hostname,
     local.reclaim_hostname,
-    local.apps_hostname,
+    local.games_hostname,
   ] : []
 
   public_hostnames = var.cloudflare_enabled ? concat([local.k8s_hostname], local.web_hostnames) : []
@@ -133,7 +133,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
         service  = "http://reclaim-aws-nukeui.reclaim-nuke.svc.cluster.local:80"
       },
       {
-        hostname = local.apps_hostname
+        hostname = local.games_hostname
         service  = "http://arcade.demo.svc.cluster.local:8080"
       },
     ], [{ service = "http_status:404" }])
