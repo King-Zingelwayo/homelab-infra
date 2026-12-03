@@ -12,10 +12,9 @@ locals {
     local.grafana_hostname,
     local.argocd_hostname,
     local.reclaim_hostname,
-    local.games_hostname,
   ] : []
 
-  public_hostnames = var.cloudflare_enabled ? concat([local.k8s_hostname], local.web_hostnames) : []
+  public_hostnames = var.cloudflare_enabled ? concat([local.k8s_hostname], local.web_hostnames, [local.games_hostname]) : []
 }
 
 resource "random_id" "tunnel_secret" {
