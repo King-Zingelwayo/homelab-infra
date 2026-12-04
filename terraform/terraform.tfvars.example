@@ -1,6 +1,153 @@
-# Prefer a path below /var/lib/libvirt, or bind-mount your SSD there to avoid AppArmor denials.
-pool_path       = "/var/lib/libvirt/images/homelab"
-ssh_public_key  = "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY"
-# Set in Phase 2 after checking the current CKA exam version.
-k8s_minor       = "REPLACE_AFTER_CKA_VERSION_CHECK"
-node_disk_size_gib = 50
+################################################################################
+# Compute module
+################################################################################
+
+pool_path          = "REPLACE_WITH_LIBVIRT_POOL_PATH"
+pool_name          = "REPLACE_WITH_LIBVIRT_POOL_NAME"
+network_name       = "REPLACE_WITH_LIBVIRT_NETWORK_NAME"
+network_address    = "REPLACE_WITH_LIBVIRT_NETWORK_ADDRESS"
+network_prefix     = 0
+ubuntu_volume_name = "REPLACE_WITH_UBUNTU_VOLUME_NAME"
+ubuntu_image       = "REPLACE_WITH_UBUNTU_CLOUD_IMAGE_URL"
+ssh_public_key     = "REPLACE_WITH_ED25519_PUBLIC_KEY"
+k8s_minor          = "REPLACE_WITH_KUBERNETES_MINOR_VERSION"
+node_disk_size_gib = 0
+
+nodes = {
+  cp-1     = { ip = "REPLACE_WITH_CONTROL_PLANE_IP", vcpu = 0, memory_mib = 0 }
+  worker-1 = { ip = "REPLACE_WITH_WORKER_1_IP", vcpu = 0, memory_mib = 0 }
+  worker-2 = { ip = "REPLACE_WITH_WORKER_2_IP", vcpu = 0, memory_mib = 0 }
+}
+
+################################################################################
+# Cloudflare module
+################################################################################
+
+cloudflare_enabled    = false
+cloudflare_account_id = "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID"
+cloudflare_api_token  = "REPLACE_WITH_CLOUDFLARE_API_TOKEN"
+cloudflare_domain     = "REPLACE_WITH_PUBLIC_DOMAIN"
+cloudflare_team_name  = "REPLACE_WITH_CLOUDFLARE_TEAM_NAME"
+kubeconfig_path       = "REPLACE_WITH_KUBECONFIG_PATH"
+
+cloudflare_organization_name  = "REPLACE_WITH_CLOUDFLARE_ORGANIZATION_NAME"
+cloudflare_tunnel_name        = "REPLACE_WITH_CLOUDFLARE_TUNNEL_NAME"
+cloudflare_kubernetes_ingress = "REPLACE_WITH_KUBERNETES_TCP_INGRESS"
+
+cloudflare_hostname_prefixes = {
+  kubernetes = "REPLACE_WITH_KUBERNETES_HOSTNAME_PREFIX"
+  grafana    = "REPLACE_WITH_GRAFANA_HOSTNAME_PREFIX"
+  argocd     = "REPLACE_WITH_ARGOCD_HOSTNAME_PREFIX"
+  reclaim    = "REPLACE_WITH_RECLAIM_HOSTNAME_PREFIX"
+  games      = "REPLACE_WITH_GAMES_HOSTNAME_PREFIX"
+}
+
+cloudflare_node_routes = [
+  { network = "REPLACE_WITH_NODE_NETWORK", comment = "REPLACE_WITH_ROUTE_COMMENT" }
+]
+
+cloudflare_pod_routes = [
+  { network = "REPLACE_WITH_POD_NETWORK", comment = "REPLACE_WITH_ROUTE_COMMENT" }
+]
+
+cloudflare_service_routes = [
+  { network = "REPLACE_WITH_SERVICE_NETWORK", comment = "REPLACE_WITH_ROUTE_COMMENT" }
+]
+
+cloudflare_warp_routes = [
+  { address = "REPLACE_WITH_WARP_INCLUDE_ADDRESS", description = "REPLACE_WITH_WARP_INCLUDE_DESCRIPTION" }
+]
+
+cloudflare_fallback_domains = [
+  {
+    suffix      = "REPLACE_WITH_DNS_SUFFIX"
+    dns_server  = ["REPLACE_WITH_DNS_SERVER"]
+    description = "REPLACE_WITH_DNS_DESCRIPTION"
+  }
+]
+
+cloudflare_ingress_services = {
+  grafana = "REPLACE_WITH_GRAFANA_SERVICE_URL"
+  argocd  = "REPLACE_WITH_ARGOCD_SERVICE_URL"
+  reclaim = "REPLACE_WITH_RECLAIM_SERVICE_URL"
+  games   = "REPLACE_WITH_GAMES_SERVICE_URL"
+}
+
+cloudflare_github_identity_provider_name = "REPLACE_WITH_GITHUB_IDENTITY_PROVIDER_NAME"
+cloudflare_warp_service_token_name       = "REPLACE_WITH_WARP_SERVICE_TOKEN_NAME"
+cloudflare_zone_type                     = "REPLACE_WITH_CLOUDFLARE_ZONE_TYPE"
+cloudflare_dns_ttl                       = 0
+cloudflare_tunnel_secret_bytes           = 0
+
+cloudflare_certificate_requested_validity = 0
+cloudflare_certificate_rsa_bits           = 0
+cloudflare_certificate_organization       = "REPLACE_WITH_CERTIFICATE_ORGANIZATION"
+cloudflare_kubernetes_namespace           = "REPLACE_WITH_KUBERNETES_NAMESPACE"
+cloudflare_secret_name                    = "REPLACE_WITH_CLOUDFLARE_SECRET_NAME"
+cloudflare_tunnel_secret_name             = "REPLACE_WITH_TUNNEL_SECRET_NAME"
+cloudflare_github_app_destination         = "REPLACE_WITH_GITHUB_APP_DESTINATION"
+cloudflare_github_app_domain              = "REPLACE_WITH_GITHUB_APP_DOMAIN"
+
+cloudflare_team_names = {
+  platform_admins = "REPLACE_WITH_PLATFORM_ADMINS_TEAM_NAME"
+  developers      = "REPLACE_WITH_DEVELOPERS_TEAM_NAME"
+  auditors        = "REPLACE_WITH_AUDITORS_TEAM_NAME"
+}
+
+cloudflare_team_policy_names = {
+  platform_admins = "REPLACE_WITH_PLATFORM_ADMINS_POLICY_NAME"
+  developers      = "REPLACE_WITH_DEVELOPERS_POLICY_NAME"
+  auditors        = "REPLACE_WITH_AUDITORS_POLICY_NAME"
+}
+
+cloudflare_access_application_names = {
+  web             = "REPLACE_WITH_WEB_APPLICATION_NAME"
+  kubernetes      = "REPLACE_WITH_KUBERNETES_APPLICATION_NAME"
+  warp_enrollment = "REPLACE_WITH_WARP_APPLICATION_NAME"
+  app_launcher    = "REPLACE_WITH_APP_LAUNCHER_NAME"
+  github          = "REPLACE_WITH_GITHUB_APPLICATION_NAME"
+}
+
+cloudflare_access_application_session_duration = {
+  web        = "REPLACE_WITH_WEB_SESSION_DURATION"
+  kubernetes = "REPLACE_WITH_KUBERNETES_SESSION_DURATION"
+  github     = "REPLACE_WITH_GITHUB_SESSION_DURATION"
+}
+
+################################################################################
+# GitHub module
+################################################################################
+
+github_organization  = "REPLACE_WITH_GITHUB_ORGANIZATION"
+github_client_id     = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID"
+github_client_secret = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_SECRET"
+
+github_team_maintainers  = ["REPLACE_WITH_MAINTAINER_GITHUB_USERNAME"]
+github_developer_members = ["REPLACE_WITH_DEVELOPER_GITHUB_USERNAME"]
+github_auditor_members   = ["REPLACE_WITH_AUDITOR_GITHUB_USERNAME"]
+
+github_teams = {
+  platform_admins = {
+    name        = "REPLACE_WITH_PLATFORM_ADMINS_TEAM_NAME"
+    description = "REPLACE_WITH_TEAM_DESCRIPTION"
+    privacy     = "REPLACE_WITH_TEAM_PRIVACY"
+  }
+  developers = {
+    name        = "REPLACE_WITH_DEVELOPERS_TEAM_NAME"
+    description = "REPLACE_WITH_TEAM_DESCRIPTION"
+    privacy     = "REPLACE_WITH_TEAM_PRIVACY"
+  }
+  auditors = {
+    name        = "REPLACE_WITH_AUDITORS_TEAM_NAME"
+    description = "REPLACE_WITH_TEAM_DESCRIPTION"
+    privacy     = "REPLACE_WITH_TEAM_PRIVACY"
+  }
+}
+
+github_team_memberships = {
+  REPLACE_WITH_MEMBERSHIP_KEY = {
+    team_key  = "REPLACE_WITH_TEAM_KEY"
+    usernames = ["REPLACE_WITH_GITHUB_USERNAME"]
+    role      = "REPLACE_WITH_MEMBERSHIP_ROLE"
+  }
+}

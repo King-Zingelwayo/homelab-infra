@@ -1,146 +1,67 @@
-resource "libvirt_pool" "homelab" {
-  name = "homelab"
-  type = "dir"
-  target = {
-    path = var.pool_path
-  }
+module "compute" {
+  source = "./modules/compute"
+
+  pool_path          = var.pool_path
+  ubuntu_image       = var.ubuntu_image
+  ssh_public_key     = var.ssh_public_key
+  k8s_minor          = var.k8s_minor
+  node_disk_size_gib = var.node_disk_size_gib
+  pool_name          = var.pool_name
+  network_name       = var.network_name
+  network_address    = var.network_address
+  network_prefix     = var.network_prefix
+  ubuntu_volume_name = var.ubuntu_volume_name
+  nodes              = var.nodes
 }
 
-resource "libvirt_network" "homelab" {
-  name      = "homelab"
-  autostart = true
-  forward = {
-    mode = "nat"
-  }
-  ips = [{
-    address = "192.168.100.1"
-    prefix  = 24
-  }]
+module "cloudflare" {
+  source = "./modules/cloudflare"
+
+  cloudflare_enabled                  = var.cloudflare_enabled
+  cloudflare_account_id               = var.cloudflare_account_id
+  cloudflare_domain                   = var.cloudflare_domain
+  cloudflare_team_name                = var.cloudflare_team_name
+  github_client_id                    = var.github_client_id
+  github_client_secret                = var.github_client_secret
+  github_organization                 = var.github_organization
+  organization_name                   = var.cloudflare_organization_name
+  tunnel_name                         = var.cloudflare_tunnel_name
+  hostname_prefixes                   = var.cloudflare_hostname_prefixes
+  node_network_routes                 = var.cloudflare_node_routes
+  pod_network_routes                  = var.cloudflare_pod_routes
+  service_network_routes              = var.cloudflare_service_routes
+  warp_include_routes                 = var.cloudflare_warp_routes
+  dns_fallback_domains                = var.cloudflare_fallback_domains
+  ingress_services                    = var.cloudflare_ingress_services
+  kubernetes_ingress                  = var.cloudflare_kubernetes_ingress
+  origin_tls_service_prefix           = ""
+  github_team_names                   = var.github_team_names
+  github_team_policy_names            = var.github_team_policy_names
+  access_application_names            = var.cloudflare_access_application_names
+  access_application_session_duration = var.cloudflare_access_application_session_duration
+  github_identity_provider_name       = var.cloudflare_github_identity_provider_name
+  warp_service_token_name             = var.cloudflare_warp_service_token_name
+  zone_type                           = var.cloudflare_zone_type
+  dns_ttl                             = var.cloudflare_dns_ttl
+  tunnel_secret_bytes                 = var.cloudflare_tunnel_secret_bytes
+  session_duration                    = var.cloudflare_access_application_session_duration["github"]
+  certificate_requested_validity      = var.cloudflare_certificate_requested_validity
+  rsa_bits                            = var.cloudflare_certificate_rsa_bits
+  certificate_organization            = var.cloudflare_certificate_organization
+  kubernetes_namespace                = var.cloudflare_kubernetes_namespace
+  cloudflare_secret_name              = var.cloudflare_secret_name
+  tunnel_secret_name                  = var.cloudflare_tunnel_secret_name
+  github_app_destination              = var.cloudflare_github_app_destination
+  github_app_domain                   = var.cloudflare_github_app_domain
 }
 
-resource "libvirt_volume" "ubuntu" {
-  name = "ubuntu-24.04-base.qcow2"
-  pool = libvirt_pool.homelab.name
-  target = {
-    format = {
-      type = "qcow2"
-    }
-  }
-  create = {
-    content = {
-      url = var.ubuntu_image
-    }
-  }
-}
+module "github" {
+  source = "./modules/github"
 
-resource "libvirt_volume" "node" {
-  for_each = local.nodes
-  name     = "${each.key}.qcow2"
-  pool     = libvirt_pool.homelab.name
-  capacity = var.node_disk_size_gib * 1024 * 1024 * 1024
-  target = {
-    format = {
-      type = "qcow2"
-    }
-  }
-  backing_store = {
-    path = libvirt_volume.ubuntu.path
-    format = {
-      type = "qcow2"
-    }
-  }
-}
-
-resource "libvirt_cloudinit_disk" "node" {
-  for_each       = local.nodes
-  name           = "${each.key}-seed.iso"
-  meta_data      = templatefile("${path.module}/templates/meta-data.yaml.tftpl", { hostname = each.key })
-  user_data      = templatefile("${path.module}/templates/user-data.yaml.tftpl", { hostname = each.key, ssh_public_key = var.ssh_public_key, k8s_minor = var.k8s_minor })
-  network_config = templatefile("${path.module}/templates/network-config.yaml.tftpl", { ip = each.value.ip })
-}
-
-resource "libvirt_volume" "cloudinit" {
-  for_each = local.nodes
-  name     = "${each.key}-seed.iso"
-  pool     = libvirt_pool.homelab.name
-  create = {
-    content = {
-      url = libvirt_cloudinit_disk.node[each.key].path
-    }
-  }
-}
-
-resource "libvirt_domain" "node" {
-  for_each    = local.nodes
-  name        = each.key
-  type        = "kvm"
-  memory      = each.value.memory_mib
-  memory_unit = "MiB"
-  vcpu        = each.value.vcpu
-  autostart   = true
-  running     = true
-  os = {
-    type         = "hvm"
-    type_arch    = "x86_64"
-    type_machine = "q35"
-  }
-  features = {
-    acpi = true
-  }
-  devices = {
-    disks = [
-      {
-        device = "disk"
-        driver = {
-          name = "qemu"
-          type = "qcow2"
-        }
-        source = {
-          volume = {
-            pool   = libvirt_pool.homelab.name
-            volume = libvirt_volume.node[each.key].name
-          }
-        }
-        target = {
-          dev = "vda"
-          bus = "virtio"
-        }
-      },
-      {
-        device    = "cdrom"
-        read_only = true
-        source = {
-          volume = {
-            pool   = libvirt_pool.homelab.name
-            volume = libvirt_volume.cloudinit[each.key].name
-          }
-        }
-        target = {
-          dev = "sda"
-          bus = "sata"
-        }
-      }
-    ]
-    interfaces = [
-      {
-        type = "network"
-        source = {
-          network = {
-            network = libvirt_network.homelab.name
-          }
-        }
-        model = {
-          type = "virtio"
-        }
-      }
-    ]
-    graphics = [
-      {
-        vnc = {
-          auto_port = true
-          listen    = "127.0.0.1"
-        }
-      }
-    ]
-  }
+  github_organization = var.github_organization
+  team_maintainers    = var.github_team_maintainers
+  developer_members   = var.github_developer_members
+  auditor_members     = var.github_auditor_members
+  teams               = var.github_teams
+  team_memberships    = var.github_team_memberships
 }

@@ -1,0 +1,3 @@
+locals {
+  nodes = var.nodes
+}
