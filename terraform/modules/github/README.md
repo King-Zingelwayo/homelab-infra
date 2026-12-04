@@ -16,4 +16,4 @@ terraform -chdir=homelab-infra/github plan
 terraform -chdir=homelab-infra/github apply
 ```
 
-Update `terraform.tfvars` to add developer or auditor usernames. Team maintainers in `team_maintainers` receive the maintainer role in `platform-admins`.
+Configure members and roles through `team_memberships` in `terraform.tfvars`.

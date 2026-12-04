@@ -59,9 +59,6 @@ module "github" {
   source = "./modules/github"
 
   github_organization = var.github_organization
-  team_maintainers    = var.github_team_maintainers
-  developer_members   = var.github_developer_members
-  auditor_members     = var.github_auditor_members
   teams               = var.github_teams
   team_memberships    = var.github_team_memberships
 }

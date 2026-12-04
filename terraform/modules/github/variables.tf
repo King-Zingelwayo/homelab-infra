@@ -3,24 +3,6 @@ variable "github_organization" {
   type        = string
 }
 
-variable "team_maintainers" {
-  description = "GitHub usernames added as maintainers of platform-admins."
-  type        = list(string)
-  default     = []
-}
-
-variable "developer_members" {
-  description = "GitHub usernames added to the developers team."
-  type        = list(string)
-  default     = []
-}
-
-variable "auditor_members" {
-  description = "GitHub usernames added to the auditors team."
-  type        = list(string)
-  default     = []
-}
-
 variable "teams" {
   description = "GitHub teams keyed by logical team name."
   type = map(object({

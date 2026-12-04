@@ -122,10 +122,6 @@ github_organization  = "REPLACE_WITH_GITHUB_ORGANIZATION"
 github_client_id     = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID"
 github_client_secret = "REPLACE_WITH_GITHUB_OAUTH_CLIENT_SECRET"
 
-github_team_maintainers  = ["REPLACE_WITH_MAINTAINER_GITHUB_USERNAME"]
-github_developer_members = ["REPLACE_WITH_DEVELOPER_GITHUB_USERNAME"]
-github_auditor_members   = ["REPLACE_WITH_AUDITOR_GITHUB_USERNAME"]
-
 github_teams = {
   platform_admins = {
     name        = "REPLACE_WITH_PLATFORM_ADMINS_TEAM_NAME"
@@ -141,13 +137,5 @@ github_teams = {
     name        = "REPLACE_WITH_AUDITORS_TEAM_NAME"
     description = "REPLACE_WITH_TEAM_DESCRIPTION"
     privacy     = "REPLACE_WITH_TEAM_PRIVACY"
-  }
-}
-
-github_team_memberships = {
-  REPLACE_WITH_MEMBERSHIP_KEY = {
-    team_key  = "REPLACE_WITH_TEAM_KEY"
-    usernames = ["REPLACE_WITH_GITHUB_USERNAME"]
-    role      = "REPLACE_WITH_MEMBERSHIP_ROLE"
   }
 }

@@ -84,24 +84,6 @@ variable "github_organization" {
   default     = "indlovu-homelab"
 }
 
-variable "github_team_maintainers" {
-  description = "GitHub usernames added as maintainers of platform-admins."
-  type        = list(string)
-  default     = ["King-Zingelwayo"]
-}
-
-variable "github_developer_members" {
-  description = "GitHub usernames added to the developers team."
-  type        = list(string)
-  default     = []
-}
-
-variable "github_auditor_members" {
-  description = "GitHub usernames added to the auditors team."
-  type        = list(string)
-  default     = []
-}
-
 variable "pool_name" {
   type    = string
   default = "homelab"
